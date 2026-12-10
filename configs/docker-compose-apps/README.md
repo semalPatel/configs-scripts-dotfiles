@@ -25,7 +25,7 @@ Back up the database, `/data` volume, and runtime secrets to encrypted storage o
 
 ## Protect Homer first
 
-In Authentik, create a Homer application using a **Forward auth (single application)** proxy provider with external host `https://homer.local.patels.space`. Bind the user group that should see Homer. Assign the provider to the embedded outpost and verify the outpost's Authentik URL is `https://auth.local.patels.space`. [Authentik Traefik integration](https://docs.goauthentik.io/add-secure-apps/providers/proxy/server_traefik/)
+Apply [`authentik/blueprints/homer.yaml`](authentik/blueprints/homer.yaml) to create a single-application forward-auth provider and grant access to `authentik Admins` and `Homer users`. Assign the provider to the embedded outpost and verify its Authentik URL is `https://auth.local.patels.space`. Add regular dashboard users to `Homer users`. [Authentik Traefik integration](https://docs.goauthentik.io/add-secure-apps/providers/proxy/server_traefik/)
 
 On a Compose release that supports `!reset`, apply the overlay to the existing Homer project using its current project directory and name.
 

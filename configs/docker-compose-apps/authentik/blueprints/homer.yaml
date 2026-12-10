@@ -1,0 +1,43 @@
+version: 1
+metadata:
+  name: Homelab Homer
+entries:
+  - model: authentik_core.group
+    id: homer-users
+    identifiers:
+      name: Homer users
+
+  - model: authentik_providers_proxy.proxyprovider
+    id: homer-provider
+    identifiers:
+      name: Homer forward auth
+    attrs:
+      mode: forward_single
+      external_host: https://homer.local.patels.space
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+
+  - model: authentik_core.application
+    id: homer-application
+    identifiers:
+      slug: homer
+    attrs:
+      name: Homer
+      provider: !KeyOf homer-provider
+      policy_engine_mode: any
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf homer-application
+      order: 0
+    attrs:
+      enabled: true
+      group: !Find [authentik_core.group, [name, authentik Admins]]
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf homer-application
+      order: 10
+    attrs:
+      enabled: true
+      group: !KeyOf homer-users
