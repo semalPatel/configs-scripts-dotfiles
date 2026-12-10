@@ -64,6 +64,15 @@ http:
         - https-redirectscheme
       tls: {}
       service: storage-node
+    ip-kvm:
+      entryPoints:
+        - "https"
+      rule: "Host(`kvm.local.patels.space`)"
+      middlewares:
+        - default-headers
+        - https-redirectscheme
+      tls: {}
+      service: ip-kvm
   #endregion
   #region services
   services:
@@ -100,6 +109,11 @@ http:
       loadBalancer:
         servers:
           - url: "http://192.168.1.8:5000/"
+        passHostHeader: true
+    ip-kvm:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.1.26:8080/"
         passHostHeader: true
   #endregion
   middlewares:
