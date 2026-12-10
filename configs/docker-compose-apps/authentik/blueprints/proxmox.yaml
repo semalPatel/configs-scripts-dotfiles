@@ -1,0 +1,134 @@
+version: 1
+metadata:
+  name: Homelab Proxmox OIDC
+entries:
+  - model: authentik_core.group
+    id: proxmox-users
+    identifiers:
+      name: Proxmox users
+
+  - model: authentik_providers_oauth2.oauth2provider
+    id: compute-node-provider
+    identifiers:
+      name: Proxmox Compute OIDC
+    attrs:
+      client_type: confidential
+      grant_types: [authorization_code]
+      authorization_flow: &authorization-flow !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: &invalidation-flow !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      signing_key: &signing-key !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
+      property_mappings: &scopes
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-openid]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-profile]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-email]]
+      redirect_uris:
+        - matching_mode: strict
+          url: https://compute-node.local.patels.space
+
+  - model: authentik_core.application
+    id: compute-node
+    identifiers:
+      slug: proxmox-compute-node
+    attrs:
+      name: Proxmox Compute
+      provider: !KeyOf compute-node-provider
+      meta_launch_url: https://compute-node.local.patels.space
+      policy_engine_mode: any
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf compute-node
+      order: 0
+    attrs:
+      enabled: true
+      group: !Find [authentik_core.group, [name, authentik Admins]]
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf compute-node
+      order: 10
+    attrs:
+      enabled: true
+      group: !KeyOf proxmox-users
+
+  - model: authentik_providers_oauth2.oauth2provider
+    id: service-node-provider
+    identifiers:
+      name: Proxmox Service OIDC
+    attrs:
+      client_type: confidential
+      grant_types: [authorization_code]
+      authorization_flow: *authorization-flow
+      invalidation_flow: *invalidation-flow
+      signing_key: *signing-key
+      property_mappings: *scopes
+      redirect_uris:
+        - matching_mode: strict
+          url: https://service-node.local.patels.space
+
+  - model: authentik_core.application
+    id: service-node
+    identifiers:
+      slug: proxmox-service-node
+    attrs:
+      name: Proxmox Service
+      provider: !KeyOf service-node-provider
+      meta_launch_url: https://service-node.local.patels.space
+      policy_engine_mode: any
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf service-node
+      order: 0
+    attrs:
+      enabled: true
+      group: !Find [authentik_core.group, [name, authentik Admins]]
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf service-node
+      order: 10
+    attrs:
+      enabled: true
+      group: !KeyOf proxmox-users
+
+  - model: authentik_providers_oauth2.oauth2provider
+    id: storage-node-provider
+    identifiers:
+      name: Proxmox Storage OIDC
+    attrs:
+      client_type: confidential
+      grant_types: [authorization_code]
+      authorization_flow: *authorization-flow
+      invalidation_flow: *invalidation-flow
+      signing_key: *signing-key
+      property_mappings: *scopes
+      redirect_uris:
+        - matching_mode: strict
+          url: https://storage-node.local.patels.space
+
+  - model: authentik_core.application
+    id: storage-node
+    identifiers:
+      slug: proxmox-storage-node
+    attrs:
+      name: Proxmox Storage
+      provider: !KeyOf storage-node-provider
+      meta_launch_url: https://storage-node.local.patels.space
+      policy_engine_mode: any
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf storage-node
+      order: 0
+    attrs:
+      enabled: true
+      group: !Find [authentik_core.group, [name, authentik Admins]]
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf storage-node
+      order: 10
+    attrs:
+      enabled: true
+      group: !KeyOf proxmox-users

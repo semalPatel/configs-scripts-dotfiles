@@ -1,0 +1,9 @@
+services:
+  webserver:
+    ports: !reset []
+    dns: [192.168.1.23, 192.168.1.90]
+    environment:
+      PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
+      PAPERLESS_SOCIALACCOUNT_PROVIDERS: ${PAPERLESS_SOCIALACCOUNT_PROVIDERS:?set the Paperless OIDC provider JSON}
+      PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: 'false'
+      PAPERLESS_SOCIAL_AUTO_SIGNUP: 'false'

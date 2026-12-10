@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+
+description="Restrict the Dufs HTTP port to Traefik"
+
+depend() {
+    need docker
+}
+
+start() {
+    ebegin "Restricting Dufs ingress"
+    /bin/sh /root/homelab/dufs/allow-traefik.sh
+    eend "$?"
+}

@@ -1,0 +1,12 @@
+# Enable only when the intended owner is ready to complete the first OIDC login.
+services:
+  actual_server:
+    ports: !reset []
+    dns: [192.168.1.23, 192.168.1.90]
+    environment:
+      ACTUAL_OPENID_DISCOVERY_URL: https://auth.local.patels.space/application/o/actual-budget/
+      ACTUAL_OPENID_SERVER_HOSTNAME: https://actual.local.patels.space
+      ACTUAL_OPENID_CLIENT_ID: ${ACTUAL_OPENID_CLIENT_ID:?set ACTUAL_OPENID_CLIENT_ID}
+      ACTUAL_OPENID_CLIENT_SECRET: ${ACTUAL_OPENID_CLIENT_SECRET:?set ACTUAL_OPENID_CLIENT_SECRET}
+      ACTUAL_OPENID_ENFORCE: 'false'
+      ACTUAL_USER_CREATION_MODE: manual
