@@ -48,7 +48,9 @@ services:
       POSTGRES_USER: paperless
       POSTGRES_PASSWORD: ${PAPERLESS_DB_PASSWORD:?set PAPERLESS_DB_PASSWORD}
     networks:
-      - proxy
+      database:
+        aliases:
+          - paperless-postgresql
   webserver:
     image: ghcr.io/paperless-ngx/paperless-ngx:latest
     restart: unless-stopped
@@ -73,7 +75,7 @@ services:
       PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY:?set PAPERLESS_SECRET_KEY}
       PAPERLESS_OCR_LANGUAGE: eng
       PAPERLESS_REDIS: redis://broker:6379
-      PAPERLESS_DBHOST: db
+      PAPERLESS_DBHOST: paperless-postgresql
       PAPERLESS_TIKA_ENABLED: 1
       PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
       PAPERLESS_TIKA_ENDPOINT: http://tika:9998
@@ -87,6 +89,7 @@ services:
       - "traefik.http.services.paperless.loadbalancer.server.port=8000"
     networks:
       - proxy
+      - database
   gotenberg:
     image: docker.io/gotenberg/gotenberg:8.20
     restart: unless-stopped
@@ -105,6 +108,8 @@ services:
       - proxy
 
 networks:
+  database:
+    internal: true
   proxy:
     external: true
 
