@@ -1,0 +1,80 @@
+name: authentik
+
+x-authentik: &authentik
+  image: ghcr.io/goauthentik/server:2026.11.0
+  restart: unless-stopped
+  shm_size: 512mb
+  depends_on:
+    postgresql:
+      condition: service_healthy
+  environment: &authentik-environment
+    AUTHENTIK_POSTGRESQL__HOST: postgresql
+    AUTHENTIK_POSTGRESQL__NAME: authentik
+    AUTHENTIK_POSTGRESQL__USER: authentik
+    AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_DB_PASSWORD:?set AUTHENTIK_DB_PASSWORD}
+    AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?set AUTHENTIK_SECRET_KEY}
+    AUTHENTIK_WEB__BASE_URL: https://auth.local.patels.space
+    AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS: ${AUTHENTIK_TRUSTED_PROXY_CIDRS:?set AUTHENTIK_TRUSTED_PROXY_CIDRS}
+    AUTHENTIK_DISABLE_STARTUP_ANALYTICS: 'true'
+  volumes:
+    - data:/data
+
+services:
+  postgresql:
+    image: docker.io/library/postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: authentik
+      POSTGRES_USER: authentik
+      POSTGRES_PASSWORD: ${AUTHENTIK_DB_PASSWORD:?set AUTHENTIK_DB_PASSWORD}
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      - database
+
+  server:
+    <<: *authentik
+    command: server
+    networks:
+      database:
+      proxy:
+        aliases:
+          - homelab-authentik-server
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: proxy
+      traefik.http.routers.authentik.rule: Host(`auth.local.patels.space`)
+      traefik.http.routers.authentik.entrypoints: https
+      traefik.http.routers.authentik.tls: 'true'
+      traefik.http.routers.authentik.service: authentik
+      traefik.http.services.authentik.loadbalancer.server.port: '9000'
+      traefik.http.middlewares.homelab-authentik.forwardauth.address: http://homelab-authentik-server:9000/outpost.goauthentik.io/auth/traefik
+      traefik.http.middlewares.homelab-authentik.forwardauth.trustForwardHeader: 'false'
+      traefik.http.middlewares.homelab-authentik.forwardauth.authRequestHeaders: Cookie
+
+  worker:
+    <<: *authentik
+    command: worker
+    environment:
+      <<: *authentik-environment
+      AUTHENTIK_BOOTSTRAP_PASSWORD_HASH: ${AUTHENTIK_BOOTSTRAP_PASSWORD_HASH:-}
+    networks:
+      - database
+      - worker
+
+volumes:
+  database:
+  data:
+
+networks:
+  database:
+    internal: true
+  worker:
+  proxy:
+    external: true

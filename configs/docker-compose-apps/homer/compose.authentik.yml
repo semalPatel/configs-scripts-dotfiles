@@ -1,0 +1,13 @@
+# Apply after the Homer proxy provider is active on the embedded outpost.
+services:
+  homer:
+    ports: !reset []
+    labels:
+      - traefik.http.routers.homer.middlewares=homelab-authentik@docker
+      - traefik.http.routers.homer.service=homer
+      - traefik.http.services.homer.loadbalancer.server.port=8080
+      - traefik.http.routers.homer-authentik-outpost.rule=Host(`homer.local.patels.space`) && (Path(`/outpost.goauthentik.io`) || PathPrefix(`/outpost.goauthentik.io/`))
+      - traefik.http.routers.homer-authentik-outpost.entrypoints=https
+      - traefik.http.routers.homer-authentik-outpost.tls=true
+      - traefik.http.routers.homer-authentik-outpost.priority=200
+      - traefik.http.routers.homer-authentik-outpost.service=authentik@docker

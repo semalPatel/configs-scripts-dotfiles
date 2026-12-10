@@ -5,3 +5,11 @@ actual-budget/actual-data
 vaultwarden/vw-data
 immich/postgres
 immich/.env
+.env
+.env.*
+!.env.example
+/paperless-ngx/docker-compose.env
+/paperless-ngx/*.sql*
+/paperless-ngx/*.dump*
+/paperless-ngx/consume/
+/paperless-ngx/export/
