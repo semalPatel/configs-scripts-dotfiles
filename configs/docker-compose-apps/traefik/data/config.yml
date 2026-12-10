@@ -71,8 +71,28 @@ http:
       middlewares:
         - default-headers
         - https-redirectscheme
+        - homelab-authentik@docker
       tls: {}
       service: ip-kvm
+    ip-kvm-authentik-outpost:
+      entryPoints: [https]
+      rule: "Host(`kvm.local.patels.space`) && (Path(`/outpost.goauthentik.io`) || PathPrefix(`/outpost.goauthentik.io/`))"
+      priority: 200
+      tls: {}
+      service: authentik@docker
+    traefik-dashboard-sso:
+      entryPoints: [https]
+      rule: "Host(`traefik-dashboard.local.patels.space`)"
+      priority: 100
+      middlewares: [homelab-authentik@docker]
+      tls: {}
+      service: api@internal
+    traefik-dashboard-authentik-outpost:
+      entryPoints: [https]
+      rule: "Host(`traefik-dashboard.local.patels.space`) && (Path(`/outpost.goauthentik.io`) || PathPrefix(`/outpost.goauthentik.io/`))"
+      priority: 200
+      tls: {}
+      service: authentik@docker
   #endregion
   #region services
   services:
