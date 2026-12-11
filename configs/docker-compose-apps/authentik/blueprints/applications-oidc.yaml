@@ -254,9 +254,7 @@ entries:
     identifiers:
       target: !KeyOf actual-budget
       order: 0
-    attrs:
-      enabled: true
-      group: !Find [authentik_core.group, [name, authentik Admins]]
+    state: absent
 
   - model: authentik_policies.policybinding
     identifiers:
@@ -271,6 +269,16 @@ entries:
     identifiers:
       name: Technitium admins
 
+  - model: authentik_providers_oauth2.scopemapping
+    id: technitium-roles
+    identifiers:
+      name: Technitium administrator role
+    attrs:
+      scope_name: profile
+      expression: |
+        is_admin = request.user.groups.filter(name="Technitium admins").exists()
+        return {"roles": ["Technitium admins"] if is_admin else []}
+
   - model: authentik_providers_oauth2.oauth2provider
     id: technitium-provider
     identifiers:
@@ -281,7 +289,7 @@ entries:
       authorization_flow: *authorization-flow
       invalidation_flow: *invalidation-flow
       signing_key: *signing-key
-      property_mappings: [*openid, *profile, *email]
+      property_mappings: [*openid, *profile, *email, !KeyOf technitium-roles]
       redirect_uris:
         - matching_mode: strict
           url: https://dns1.local.patels.space/sso/callback
