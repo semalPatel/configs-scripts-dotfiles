@@ -8,7 +8,9 @@ services:
     security_opt:
       - no-new-privileges:true
     networks:
-      - proxy
+      proxy:
+      authentik-ingress:
+        ipv4_address: 172.30.247.2
     ports:
       - 80:80
       - 443:443
@@ -50,4 +52,7 @@ secrets:
 
 networks:
   proxy:
+    external: true
+
+  authentik-ingress:
     external: true
