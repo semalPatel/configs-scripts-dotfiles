@@ -103,6 +103,10 @@ services:
   - name: "Management"
     icon: "fas fa-cog"
     items:
+      - name: "Authentik"
+        logo: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/authentik.png"
+        tag: "identity sso authentication"
+        url: "https://auth.local.patels.space"
       - name: "Service Node"
         logo: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/proxmox.png"
         tag: "virtual environment"
