@@ -34,6 +34,8 @@ docker compose -f docker-compose.yml -f compose.authentik.yml config --quiet
 docker compose -f docker-compose.yml -f compose.authentik.yml up -d homer
 ```
 
+Keep `homer/sw.js` alongside the base Compose file. The Authentik overlay replaces Homer's offline page cache so that a fresh navigation can complete sign-in before loading the dashboard configuration. If a browser still shows a cached configuration error after upgrading, visit `https://homer.local.patels.space/?refresh=1` once and complete sign-in.
+
 Verify the outpost ping returns `204`, signed-out browsers reach Authentik, authorized users can load Homer, and denied users cannot. Verify `192.168.1.65:8080` is closed after removing the published port. Roll back Homer with its base Compose file if the callback or client checks fail.
 
 ## Authentication by service
@@ -59,3 +61,7 @@ The Dufs OpenRC service in [`dufs/`](dufs/) applies the allowlist after its Dock
 For each web app, verify DNS, HTTPS, access policy, account linking and API or mobile login before removing its existing auth method. [Actual Budget](https://integrations.goauthentik.io/miscellaneous/actual-budget/), [Immich](https://docs.immich.app/administration/oauth/), [FreshRSS](https://freshrss.github.io/FreshRSS/en/admins/09_AccessControl.html), [Home Assistant](https://www.home-assistant.io/docs/authentication/providers)
 
 The existing Proxmox browser hostnames resolve to Traefik. Use separate key-based SSH aliases to the management IPs `192.168.1.12` (compute), `192.168.1.9` (service), and `192.168.1.16` (storage). Verify each host's SSH fingerprint against its console before authorizing or using a key. Keep the three existing browser names pointed at Traefik.
+
+## Personal sync and recovery
+
+[Radicale and Obsidian LiveSync](personal-sync/README.md) run behind the services proxy. See [NAS recovery](../backups/README.md) for the proposed Proxmox and Docker schedules.

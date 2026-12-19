@@ -1,6 +1,11 @@
 http:
   #region routers
   routers:
+    pbs:
+      entryPoints: [https]
+      rule: "Host(`pbs.local.patels.space`)"
+      tls: {}
+      service: pbs
     service-node:
       entryPoints:
         - "https"
@@ -103,6 +108,10 @@ http:
   #endregion
   #region services
   services:
+    pbs:
+      loadBalancer:
+        servers:
+          - url: "https://192.168.1.19:8007"
     service-node:
       loadBalancer:
         servers:
